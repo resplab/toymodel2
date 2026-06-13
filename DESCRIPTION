@@ -1,0 +1,17 @@
+Package: toymodel2
+Title: Toy Example Policy/Economic Model for ModelsCloud
+Version: 0.1.0
+Authors@R:
+    person("Mohsen", "Sadatsafavi", email = "mohsen.sadatsafavi@ubc.ca",
+           role = c("aut", "cre"))
+Description: A minimal, dependency-free example of a policy/economic
+    microsimulation packaged for the ModelsCloud platform. Exposes the standard
+    policy-model API: model_run() and get_default_input(). Runs scale with the
+    agent count, so it can be called synchronously or asynchronously from the
+    client. Intended as a copy-paste template for building new policy models.
+License: GPL-3
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Imports:
+    stats
+Config/roxygen2/version: 8.0.0
