@@ -25,7 +25,7 @@ It implements the standard policy-model API:
 - `utility_well` / `utility_event` — yearly utility without / with an event.
 - `discount_rate` — annual discount rate for costs and QALYs.
 
-## Via modelscloud (sync or async)
+## Via modelscloud
 
 ```r
 library(modelscloud)
@@ -33,15 +33,48 @@ library(modelscloud)
 # Public testing key — fine to use for trying out the examples collection
 connect_to_model("examples/toymodel2",
                  access_key = "23b7bab3-118e-4516-b53c-91bca8e0082d")
+```
 
+### Light run — synchronous
+
+With the default agent count the simulation returns quickly, so a plain
+(blocking) call is all you need:
+
+```r
+input  <- get_default_input()   # n_agents = 1000
+result <- model_run(input)      # waits, then returns the result
+result$total_qaly
+```
+
+### Intensive run — asynchronous
+
+For heavier runs — say `n_agents = 1e7` — the simulation can take a while.
+Submit it with `async = TRUE`: `model_run()` returns immediately with a *job
+handle* instead of blocking, and you fetch the result later.
+
+```r
 input <- get_default_input()
-input$n_agents <- 1e6        # large run
+input$n_agents <- 1e7           # ten million agents
 
-# Synchronous
-result <- model_run(input)
+job <- model_run(input, async = TRUE)   # returns at once; the run continues on the server
+```
 
-# Asynchronous — submit, then retrieve
-job    <- model_run(input, async = TRUE)
+**Checking progress.** Pass the job handle to `get_async_results()`:
+
+- It returns the **finished result** once the run is done, or the **job handle
+  unchanged** if it is still running — test with
+  `inherits(x, "pexa_result_async")`.
+
+```r
+# Check once (non-blocking):
+result <- get_async_results(job)
+if (inherits(result, "pexa_result_async")) {
+  message("still running — try again shortly")
+} else {
+  result$total_qaly             # done
+}
+
+# Or block and poll automatically until it finishes:
 result <- get_async_results(job, wait = TRUE)
 result$total_qaly
 ```
